@@ -1,6 +1,6 @@
 {
   "name": "mediavault",
-  "version": "2.2.7",
+  "version": "2.3.0",
   "description": "A local-first Windows media library for organizing and preserving personal media.",
   "main": "electron/main.js",
   "scripts": {
@@ -12,18 +12,18 @@
     "dist": "npm run build && electron-builder --win nsis:x64 portable:x64 --publish never"
   },
   "dependencies": {
+    "ffmpeg-static": "5.2.0",
     "lucide-react": "0.468.0",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "ffmpeg-static": "5.2.0"
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "concurrently": "9.0.1",
-    "vite": "5.4.10",
-    "wait-on": "8.0.1",
     "@vitejs/plugin-react": "4.3.3",
+    "concurrently": "9.0.1",
+    "electron": "32.1.2",
     "electron-builder": "25.1.8",
-    "electron": "32.1.2"
+    "vite": "5.4.10",
+    "wait-on": "8.0.1"
   },
   "productName": "MediaVault",
   "author": "MediaVault",

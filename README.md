@@ -1,60 +1,27 @@
 # MediaVault
 
-**MediaVault** is a local-first Windows desktop media library for collecting, browsing, tagging, and organizing images and videos. It includes folder organization, search and filters, a media viewer, bulk actions, and an optional Chrome Web Clipper.
+A fast, local-first Windows media library for organizing images, videos, and files — paired with the **MediaVault Web Clipper** Chrome extension.
 
-> Current source package: **2.2.7**. This repository contains source code, not a prebuilt signed Windows installer.
+## Highlights (v2.3.0)
+- **Local-first storage:** All media and metadata stay on your PC (`Documents\MediaVault`).
+- **Fast native streaming:** Custom `mediavault://` protocol with HTTP Range streaming for instant previews and video playback (no Base64 IPC overhead, `webSecurity: true`).
+- **Organization tools:** Nested folders, cross-folder collections, color labels, tags, Inbox workflow, saved searches, structured search operators (`tag:`, `type:`, `color:`, `size:`, `created:`, `note:`, `source:`), duplicate detection (SHA-256), batch rename, and `Ctrl+Z` delete undo.
+- **Responsive UI & Virtual Scrolling:** Smooth scrolling for large libraries with responsive layouts and collapsible drawers on narrow windows.
+- **Bilingual UI:** English by default, switchable to Turkish anytime from **Settings → Appearance → Language**.
+- **Web Clipper Extension (`web-clipper/`):** Drag-and-drop or right-click web images directly into MediaVault folders using an isolated Shadow DOM overlay.
 
-## Features
-
-- Local media library stored under your Windows Documents folder
-- Nested folders, tags, color labels, favorites, collections, and Inbox
-- Search, filters, media viewer, Inspector, and bulk editing
-- Cached thumbnails and video preview support
-- Chrome Web Clipper for saving images into the local library
-- Windows system-tray behavior so the local bridge can stay available while the main window is hidden
-
-## Requirements
-
-- Windows 10/11 x64 for packaged desktop builds
-- Node.js LTS and npm for development/building
-- Google Chrome for the optional extension
-
-## Run in development
-
-```powershell
+## Development
+```bash
 npm install
 npm run dev
 ```
 
-## Build Windows installers
-
-```powershell
-npm install
-npm run dist
+## Build Windows Installers
+```bash
+npm run dist          # Builds both Setup and Portable .exe in release/
+npm run dist:win      # NSIS Setup installer only
+npm run dist:portable # Portable executable only
 ```
 
-Artifacts are written to `release/` (NSIS installer and portable executable). The installer is not code-signed by default, so Windows SmartScreen may show a warning.
-
-## Install the Chrome extension for development
-
-1. Build and install MediaVault, then open it once.
-2. Open `chrome://extensions` in Chrome and enable **Developer mode**.
-3. Choose **Load unpacked** and select this repository's `web-clipper/` directory.
-4. The extension uses the MediaVault local bridge at `127.0.0.1:43821`; MediaVault must be running in the system tray for saving to work.
-
-For Chrome Web Store submission, upload the contents of `web-clipper/` as a ZIP with `manifest.json` at the ZIP root. Review `docs/CHROME-WEB-STORE.md` and `docs/PRIVACY.md` before publishing.
-
-## Data and privacy
-
-MediaVault is designed for local-first use. The desktop app stores the library database and imported files on the user's computer. The Web Clipper downloads a selected image to the local MediaVault library through a loopback-only local bridge. See [`docs/PRIVACY.md`](docs/PRIVACY.md) for a draft privacy statement and the exact behavior to review before public release.
-
-## Security notes
-
-- Do not expose the local bridge port `43821` to the network.
-- Keep the bridge bound to loopback (`127.0.0.1`) only.
-- Review all requested Chrome permissions and the fixed extension ID before submitting to the Chrome Web Store.
-- Do not commit local libraries, media files, credentials, signing certificates, or build output.
-
 ## License
-
-No license file is included yet. Unless a license is added, the source is not granted an open-source license by default. Choose a license before advertising this repository as open source.
+See [LICENSE](./LICENSE).

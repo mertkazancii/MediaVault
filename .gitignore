@@ -5,20 +5,9 @@ release/
 .env.*
 !.env.example
 *.log
+*.zip
 .DS_Store
 Thumbs.db
 coverage/
 playwright-report/
 test-results/
-
-# Local databases and user data
-*.db
-*.sqlite
-*.sqlite3
-data/
-userdata/
-user-data/
-
-# Local secrets and certificates
-*.pem
-*.key
