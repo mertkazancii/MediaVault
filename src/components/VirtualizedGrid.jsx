@@ -26,6 +26,7 @@ export function VirtualizedGrid({
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
+    if (el.clientWidth > 0) setContainerWidth(el.clientWidth);
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
         if (entry.contentRect.width > 0) setContainerWidth(entry.contentRect.width);
@@ -33,7 +34,7 @@ export function VirtualizedGrid({
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [viewMode]);
 
   useEffect(() => {
     const scroller = scrollContainerRef?.current;
@@ -49,6 +50,29 @@ export function VirtualizedGrid({
       ro.disconnect();
     };
   }, [scrollContainerRef]);
+
+  const gap = viewMode === "compact" ? 10 : 14;
+  const minCardWidth = viewMode === "compact" ? Math.max(130, Math.round(gridSize * 0.78)) : gridSize;
+  const cols = Math.max(1, Math.floor((containerWidth + gap) / (minCardWidth + gap)));
+  const cardHeight = viewMode === "compact" ? 176 : 272;
+  const rowHeight = cardHeight + gap;
+  const totalRows = Math.ceil(items.length / cols);
+  const totalHeight = totalRows > 0 ? totalRows * rowHeight - gap : 0;
+
+  // Calculate host offset inside scroll container
+  const hostOffsetTop = hostRef.current?.offsetTop || 0;
+  const relScrollTop = Math.max(0, scrollTop - hostOffsetTop);
+
+  const startRow = Math.max(0, Math.floor(relScrollTop / rowHeight) - OVERSCAN_ROWS);
+  const visibleRowCount = Math.ceil(viewportHeight / rowHeight) + OVERSCAN_ROWS * 2;
+  const endRow = Math.min(totalRows - 1, startRow + visibleRowCount);
+
+  const visibleSlice = useMemo(() => {
+    if (viewMode === "masonry" || totalRows === 0) return [];
+    const startIdx = startRow * cols;
+    const endIdx = Math.min(items.length, (endRow + 1) * cols);
+    return items.slice(startIdx, endIdx);
+  }, [viewMode, items, startRow, endRow, cols, totalRows]);
 
   // Masonry uses responsive CSS columns
   if (viewMode === "masonry") {
@@ -74,29 +98,6 @@ export function VirtualizedGrid({
       </div>
     );
   }
-
-  const gap = viewMode === "compact" ? 10 : 14;
-  const minCardWidth = viewMode === "compact" ? Math.max(130, Math.round(gridSize * 0.78)) : gridSize;
-  const cols = Math.max(1, Math.floor((containerWidth + gap) / (minCardWidth + gap)));
-  const cardHeight = viewMode === "compact" ? 176 : 272;
-  const rowHeight = cardHeight + gap;
-  const totalRows = Math.ceil(items.length / cols);
-  const totalHeight = totalRows > 0 ? totalRows * rowHeight - gap : 0;
-
-  // Calculate host offset inside scroll container
-  const hostOffsetTop = hostRef.current?.offsetTop || 0;
-  const relScrollTop = Math.max(0, scrollTop - hostOffsetTop);
-
-  const startRow = Math.max(0, Math.floor(relScrollTop / rowHeight) - OVERSCAN_ROWS);
-  const visibleRowCount = Math.ceil(viewportHeight / rowHeight) + OVERSCAN_ROWS * 2;
-  const endRow = Math.min(totalRows - 1, startRow + visibleRowCount);
-
-  const visibleSlice = useMemo(() => {
-    if (totalRows === 0) return [];
-    const startIdx = startRow * cols;
-    const endIdx = Math.min(items.length, (endRow + 1) * cols);
-    return items.slice(startIdx, endIdx);
-  }, [items, startRow, endRow, cols, totalRows]);
 
   const topPad = startRow * rowHeight;
 
